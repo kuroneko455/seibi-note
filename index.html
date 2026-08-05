@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#022c22">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>整備記録・部品発注ノート｜座光寺営業所</title>
+<style>
+  :root {
+    --green-dark: #022c22; --green: #065f46; --amber: #f59e0b;
+    --bg: #f5f5f4; --card: #fff; --border: #d6d3d1;
+    --text: #1c1917; --muted: #78716c; --red: #dc2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: 'Hiragino Sans','Noto Sans JP',system-ui,sans-serif; background: var(--bg); color: var(--text); font-size: 15px; padding-bottom: env(safe-area-inset-bottom); }
+  header { background: var(--green-dark); color: #fff; padding: calc(12px + env(safe-area-inset-top)) 16px 10px; }
+  header .eyebrow { font-size: 10px; letter-spacing: .2em; color: #6ee7b7; font-weight: 600; }
+  header h1 { font-size: 17px; margin-top: 2px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .ver { opacity: .45; font-size: 11px; font-weight: 600; letter-spacing: .05em; white-space: nowrap; }
+  #bellBtn { background: none; border: 1px solid #34d399; color: #6ee7b7; border-radius: 999px; font-size: 11px; padding: 3px 9px; font-family: inherit; }
+  #alertBar { background: var(--amber); color: var(--green-dark); padding: 6px 16px; font-size: 12px; font-weight: 600; display: none; }
+  #backupBar { display: none; background: #0369a1; color: #fff; padding: 7px 16px; font-size: 12px; font-weight: 600; }
+  nav { display: flex; background: var(--card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+  nav button { flex: 1; padding: 13px 0; font-size: 14px; font-weight: 600; background: none; border: none; border-bottom: 2.5px solid transparent; color: var(--muted); font-family: inherit; }
+  nav button.active { color: var(--green-dark); border-bottom-color: var(--amber); }
+  main { max-width: 720px; margin: 0 auto; padding: 18px 14px 90px; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  select, input, textarea { width: 100%; border: 1px solid var(--border); border-radius: 8px; background: #fff; padding: 10px 12px; font-size: 15px; font-family: inherit; color: var(--text); }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--amber); outline-offset: 1px; }
+  label span, .flabel { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  .btn-primary { width: 100%; padding: 13px; border: none; border-radius: 10px; background: var(--green-dark); color: #fff; font-size: 15px; font-weight: 700; font-family: inherit; }
+  .btn-save { flex: 1; padding: 12px; border: none; border-radius: 8px; background: var(--amber); color: var(--green-dark); font-weight: 700; font-size: 15px; font-family: inherit; }
+  .btn-ghost { padding: 12px 16px; border: 1px solid var(--border); border-radius: 8px; background: #fff; color: var(--muted); font-size: 14px; font-family: inherit; }
+  .btn-small { font-size: 12px; font-weight: 600; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; background: #fff; color: #57534e; font-family: inherit; white-space: nowrap; }
+  .btn-plus { width: 100%; padding: 8px; border: 1.5px dashed #a8a29e; border-radius: 8px; background: #fafaf9; color: var(--muted); font-size: 13px; font-weight: 600; font-family: inherit; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+  .form-card { padding: 16px; display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+  .form-card h2 { font-size: 15px; color: var(--green-dark); }
+  .plate { font-family: ui-monospace,'SF Mono',Menlo,monospace; font-size: 11px; font-weight: 700; letter-spacing: .08em; border: 1px solid #a8a29e; border-radius: 4px; padding: 1px 5px; background: #fff; }
+  .plate-lg { font-family: ui-monospace,Menlo,monospace; font-size: 15px; font-weight: 700; letter-spacing: .1em; color: var(--green-dark); }
+  .chip { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 5px; }
+  .chip-in { background: #d1fae5; color: #065f46; }
+  .chip-out { background: #e0f2fe; color: #075985; }
+  .chip-common { background: #e7e5e4; color: #57534e; }
+  .rec { overflow: hidden; }
+  .rec-head { width: 100%; text-align: left; background: none; border: none; padding: 13px 16px; font-family: inherit; }
+  .rec-title { font-weight: 600; font-size: 14px; margin-top: 4px; }
+  .rec-body { padding: 0 16px 14px; border-top: 1px solid #f5f5f4; font-size: 14px; }
+  .rec-body p { margin-top: 7px; }
+  .rec-body .k { color: var(--muted); font-size: 12px; }
+  .date { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .del { background: none; border: none; color: var(--red); font-size: 12px; text-decoration: underline; font-family: inherit; padding: 0; }
+  .link { background: none; border: none; color: #0369a1; font-size: 12px; text-decoration: underline; font-family: inherit; padding: 0; }
+  .status-badge { border: none; border-radius: 999px; font-size: 12px; font-weight: 700; padding: 5px 12px; font-family: inherit; }
+  .st-検討中 { background: #e7e5e4; color: #57534e; }
+  .st-発注済 { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d !important; }
+  .st-入荷済 { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc !important; }
+  .st-取付済 { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7 !important; }
+  .shaken-badge { color: #fff; font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 6px; display: inline-block; }
+  .empty { text-align: center; color: var(--muted); font-size: 14px; padding: 36px 0; }
+  .hint { font-size: 11px; color: #a8a29e; text-align: center; margin-top: 16px; }
+  #toast { position: fixed; bottom: calc(20px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); background: var(--green-dark); color: #fff; font-size: 13px; padding: 9px 18px; border-radius: 999px; box-shadow: 0 4px 12px rgba(0,0,0,.25); display: none; z-index: 50; white-space: nowrap; }
+  .multi-row { display: flex; gap: 6px; margin-bottom: 6px; }
+  .multi-row button { flex-shrink: 0; width: 40px; border: 1px solid var(--border); border-radius: 8px; background: #fff; color: var(--red); font-size: 16px; font-family: inherit; }
+  .stack { display: flex; flex-direction: column; gap: 11px; }
+  .vdetail { border-top: 1px solid #f5f5f4; padding: 12px 16px; font-size: 13px; }
+  .vdetail table { width: 100%; border-collapse: collapse; }
+  .vdetail th { text-align: left; font-size: 11px; color: var(--muted); font-weight: 600; padding: 4px 8px 4px 0; white-space: nowrap; vertical-align: top; width: 90px; }
+  .vdetail td { padding: 4px 0; }
+  .sup-row { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .sup-row span { flex: 1; font-size: 14px; background: #fafaf9; border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; }
+  .sup-row button { flex-shrink: 0; width: 40px; height: 40px; border: 1px solid var(--border); border-radius: 8px; background: #fff; color: var(--red); font-size: 16px; font-family: inherit; }
+  .photo-wrap { position: relative; display: inline-block; }
+  .photo-wrap button { position: absolute; top: -7px; right: -7px; width: 24px; height: 24px; border-radius: 50%; background: #44403c; color: #fff; border: none; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">座光寺営業所 ── 車両管理</div>
+  <h1><span>整備記録・部品発注ノート <button id="bellBtn" onclick="toggleNotify()">🔔 通知</button></span><span class="ver" id="appVer"></span></h1>
+</header>
+<div id="alertBar"></div>
+<div id="backupBar"></div>
+<nav>
+  <button id="tab-records" class="active" onclick="switchTab('records')">整備記録</button>
+  <button id="tab-orders" onclick="switchTab('orders')">部品発注</button>
+  <button id="tab-vehicles" onclick="switchTab('vehicles')">車両一覧</button>
+</nav>
+<main id="main"><p class="empty">読み込み中…</p></main>
+<div id="toast"></div>
+
+<script>
+const APP_VERSION = "1.07";
+
+// ============ 初期データ（初回起動時のみ使用。以後は端末内の保存データが正） ============
+const DEFAULT_VEHICLES = [
+  { id: "v1", shaban: "8259", plate: "I8259", maker: "日野", model: "デュトロ", tire: "195/75R15", battery: "", shaken: "2027-03-02",
+    katashiki: "TKG-XZC600M", shadai: "XZC600-0003694", engine: "N04C", firstReg: "2014年2月", regno: "松本100あ5829", fuel: "軽油",
+    note: "冷凍装置付（車検証記載）／スライドドアはワイヤー式" },
+  { id: "v2", shaban: "9209", plate: "I9209", maker: "いすゞ", model: "エルフ", tire: "195/75R15", battery: "", shaken: "2027-01-11",
+    katashiki: "TKG-NLR85AN", shadai: "NLR85-7014877", engine: "4JJ1", firstReg: "2014年1月", regno: "松本100あ5800", fuel: "軽油",
+    note: "Smoother-E（AMT）搭載" },
+  { id: "v3", shaban: "6831", plate: "J6831", maker: "トヨタ", model: "ダイナ", tire: "195/75R15", battery: "", shaken: "2026-09-08",
+    katashiki: "TKG-XZC600", shadai: "XZC600-0008231", engine: "N04C", firstReg: "2016年10月", regno: "松本100あ6713", fuel: "軽油",
+    note: "" },
+  { id: "v4", shaban: "6740", plate: "S6740", maker: "日野", model: "デュトロ", tire: "205/60R17.5", battery: "", shaken: "2026-11-04",
+    katashiki: "2KG-XZC675M", shadai: "XZC675-0004869", engine: "N04C", firstReg: "2020年11月", regno: "松本100あ7915", fuel: "軽油",
+    note: "タイヤサイズが他車と異なる" },
+  { id: "v5", shaban: "0306", plate: "R0306", maker: "トヨタ", model: "ダイナ", tire: "", battery: "", shaken: "2026-11-06",
+    katashiki: "BJG-XKU280K", shadai: "XKU280-0002793", engine: "N04C-H1", firstReg: "2009年11月", regno: "松本100あ4673", fuel: "軽油",
+    note: "ハイブリッド車（車検証記載）" },
+  { id: "v6", shaban: "4560", plate: "K4560", maker: "ダイハツ", model: "ハイゼットカーゴ", tire: "145/80R12", battery: "", shaken: "2027-10-22",
+    katashiki: "EBD-S510P", shadai: "S510P-0288516", engine: "KF", firstReg: "2019年10月", regno: "松本480り6865", fuel: "ガソリン",
+    note: "ガソリン車。ディーゼル用オイル使用不可" },
+  { id: "v7", shaban: "2054", plate: "L2054", maker: "ダイハツ", model: "ハイゼットカーゴ", tire: "", battery: "", shaken: "2026-11-18",
+    katashiki: "3BD-S331V", shadai: "S331V-0253035", engine: "KF", firstReg: "2020年11月", regno: "松本480り7456", fuel: "ガソリン",
+    note: "リース車（所有者: JA三井リースオート）。ガソリン車" },
+];
+const DEFAULT_SUPPLIERS = ["オートワークス（YAW）", "サイジョウ自動車"];
+const DEFAULT_KUBUNS = ["営業所整備", "外注", "車検"];
+const STATUSES = ["検討中", "発注済", "入荷済", "取付済"];
+
+// ============ IndexedDB ============
+let db;
+function openDB() {
+  return new Promise((res, rej) => {
+    const req = indexedDB.open("fleetdb", 2);
+    req.onupgradeneeded = e => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains("kv")) d.createObjectStore("kv");
+      if (!d.objectStoreNames.contains("photos")) d.createObjectStore("photos");
+    };
+    req.onsuccess = e => res(e.target.result);
+    req.onerror = () => rej(req.error);
+  });
+}
+function idb(store, mode, fn) {
+  return new Promise((res, rej) => {
+    const tx = db.transaction(store, mode);
+    const r = fn(tx.objectStore(store));
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+const kvGet = k => idb("kv", "readonly", s => s.get(k));
+const kvSet = (k, v) => idb("kv", "readwrite", s => s.put(v, k));
+const photoGet = k => idb("photos", "readonly", s => s.get(k));
+const photoSet = (k, v) => idb("photos", "readwrite", s => s.put(v, k));
+const photoDel = k => idb("photos", "readwrite", s => s.delete(k));
+
+// ============ 状態 ============
+let vehicles = [], suppliers = [], kubuns = [];
+let state = { tab: "records", records: [], orders: [], filter: "all", searchQ: "",
+  showRecForm: false, showOrdForm: false, openRec: null,
+  editRecId: null, editOrdId: null, fromOrderId: null,
+  pendingPhotos: [], pendingOrderPhotos: [],
+  editVehicle: null, openVehicle: null, editSuppliers: false, editKubuns: false,
+  lastBackup: null, backupNoticeDismissed: false };
+
+// ============ ユーティリティ ============
+const YOUBI = ["日","月","火","水","木","金","土"];
+const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+const fmtDate = iso => {
+  if (!iso) return "";
+  const d = new Date(iso + "T00:00:00");
+  if (isNaN(d)) return iso;
+  return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}（${YOUBI[d.getDay()]}）`;
+};
+const daysUntil = iso => { const t = new Date(); t.setHours(0,0,0,0); return Math.round((new Date(iso+"T00:00:00") - t) / 864e5); };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const vByPlate = p => vehicles.find(v => v.plate === p);
+const vLabel = v => `${v.plate}（${v.maker} ${v.model}）`;
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.style.display = "block";
+  clearTimeout(t._h); t._h = setTimeout(() => t.style.display = "none", 2400);
+}
+function compressImage(file, maxW = 1000, q = .65) {
+  return new Promise((res, rej) => {
+    const rd = new FileReader();
+    rd.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const sc = Math.min(1, maxW / img.width);
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        res(c.toDataURL("image/jpeg", q));
+      };
+      img.onerror = rej; img.src = e.target.result;
+    };
+    rd.onerror = rej; rd.readAsDataURL(file);
+  });
+}
+function downloadBlob(name, blob) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  a.click(); URL.revokeObjectURL(a.href);
+}
+function toCSV(rows) {
+  return "\uFEFF" + rows.map(r => r.map(c => `"${String(c ?? "").replace(/"/g,'""')}"`).join(",")).join("\r\n");
+}
+
+// ============ 保存 ============
+async function persist(key, value, silent) {
+  try { await kvSet(key, JSON.parse(JSON.stringify(value))); if (!silent) toast("保存しました"); return true; }
+  catch { toast("保存に失敗しました"); return false; }
+}
+const saveRecords = () => persist("records", state.records);
+const saveOrders = () => persist("orders", state.orders);
+const saveVehicles = () => persist("vehicles", vehicles);
+const saveSuppliers = () => persist("suppliers", suppliers, true);
+const saveKubuns = () => persist("kubuns", kubuns, true);
+
+// ============ 描画 ============
+function switchTab(tab) {
+  state.tab = tab;
+  document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-" + tab).classList.add("active");
+  render();
+}
+function render() {
+  const m = document.getElementById("main");
+  if (state.tab === "records") m.innerHTML = renderRecords();
+  else if (state.tab === "orders") m.innerHTML = renderOrders();
+  else m.innerHTML = renderVehicles();
+  renderAlertBar();
+  renderBackupBar();
+  hydratePhotos();
+}
+function renderAlertBar() {
+  const alerts = vehicles.filter(v => v.shaken).map(v => ({...v, days: daysUntil(v.shaken)})).filter(v => v.days <= 90).sort((a,b) => a.days - b.days);
+  const bar = document.getElementById("alertBar");
+  if (!alerts.length) { bar.style.display = "none"; return; }
+  bar.style.display = "block";
+  bar.innerHTML = alerts.map(v => `⚠ ${esc(v.plate)}（${esc(v.maker)} ${esc(v.model)}）車検 ${fmtDate(v.shaken)}` + (v.days >= 0 ? `（残り${v.days}日）` : `（${-v.days}日超過）`)).join("　");
+}
+function renderBackupBar() {
+  const bar = document.getElementById("backupBar");
+  if (state.backupNoticeDismissed || (state.records.length + state.orders.length) === 0) { bar.style.display = "none"; return; }
+  let msg = null;
+  if (!state.lastBackup) msg = "バックアップがまだ作成されていません。";
+  else {
+    const days = Math.floor((Date.now() - state.lastBackup) / 864e5);
+    if (days >= 30) msg = `前回のバックアップから${days}日経過しています。`;
+  }
+  if (!msg) { bar.style.display = "none"; return; }
+  bar.style.display = "block";
+  bar.innerHTML = `💾 ${msg}
+    <button class="btn-small" style="padding:3px 8px;margin-left:6px;font-size:11px" onclick="shareBackup()">今すぐ書き出す</button>
+    <button style="background:none;border:none;color:#bae6fd;font-size:11px;text-decoration:underline;font-family:inherit;margin-left:6px" onclick="state.backupNoticeDismissed=true;render()">後で</button>`;
+}
+async function hydratePhotos() {
+  const els = document.querySelectorAll("[data-photos]");
+  for (const el of els) {
+    if (el.dataset.loaded) continue;
+    el.dataset.loaded = "1";
+    const ids = el.dataset.photos.split(",").filter(Boolean);
+    const h = el.dataset.h || "80";
+    for (const id of ids) {
+      try {
+        const d = await photoGet(id);
+        if (d) {
+          const img = document.createElement("img");
+          img.src = d; img.alt = "写真";
+          img.style.cssText = h === "big"
+            ? "max-width:100%;max-height:300px;border-radius:10px;border:1px solid var(--border);margin-top:6px;display:block"
+            : `height:${h}px;border-radius:6px;border:1px solid var(--border)`;
+          el.appendChild(img);
+        }
+      } catch {}
+    }
+  }
+}
+function vehicleOptions(sel, extra) {
+  let h = vehicles.map(v => `<option value="${esc(v.plate)}" ${sel===v.plate?"selected":""}>${esc(vLabel(v))}</option>`).join("");
+  if (extra) h += `<option value="共通" ${sel==="共通"?"selected":""}>共通（工具・消耗品）</option>`;
+  return h;
+}
+
+// ============ 複数入力行 ============
+function multiRowHTML(containerId, placeholder, withQty) {
+  return `
+    <div id="${containerId}"></div>
+    <button class="btn-plus" onclick="addMultiRow('${containerId}','${esc(placeholder)}',${withQty?"true":"false"})">＋ 追加</button>`;
+}
+function addMultiRow(containerId, placeholder, withQty, val, qty) {
+  const c = document.getElementById(containerId);
+  const row = document.createElement("div");
+  row.className = "multi-row";
+  row.innerHTML = withQty
+    ? `<input placeholder="${placeholder}" style="flex:1"><input type="number" inputmode="numeric" value="1" min="1" style="width:70px;flex-shrink:0"><button onclick="this.parentElement.remove()">−</button>`
+    : `<input placeholder="${placeholder}" style="flex:1"><button onclick="this.parentElement.remove()">−</button>`;
+  c.appendChild(row);
+  const inputs = row.querySelectorAll("input");
+  if (val) inputs[0].value = val;
+  if (withQty && qty) inputs[1].value = qty;
+  if (!val) inputs[0].focus();
+}
+function collectMultiRows(containerId, withQty) {
+  const rows = document.querySelectorAll(`#${containerId} .multi-row`);
+  const out = [];
+  rows.forEach(r => {
+    const inputs = r.querySelectorAll("input");
+    const name = inputs[0].value.trim();
+    if (!name) return;
+    out.push(withQty ? { name, qty: inputs[1].value || "1" } : name);
+  });
+  return out;
+}
+
+// ============ 写真（保存前は {id, data} で保持） ============
+function photoAreaHTML(key, inputId, areaId) {
+  const arr = state[key];
+  let h = "";
+  if (arr.length) {
+    h += `<div class="row" style="flex-wrap:wrap;margin-bottom:8px">` +
+      arr.map((p, i) => `
+        <div class="photo-wrap">
+          <img src="${p.data}" alt="添付写真${i+1}" style="height:80px;border-radius:8px;border:1px solid var(--border);display:block">
+          <button onclick="state['${key}'].splice(${i},1);document.getElementById('${areaId}').innerHTML=photoAreaHTML('${key}','${inputId}','${areaId}')">×</button>
+        </div>`).join("") + `</div>`;
+  }
+  h += `<button class="btn-plus" style="width:auto;padding:10px 14px" onclick="document.getElementById('${inputId}').click()">📷 写真を追加</button>`;
+  return h;
+}
+async function onPickPhoto(input, key, areaId) {
+  const files = Array.from(input.files || []);
+  if (!files.length) return;
+  const inputId = input.id;
+  document.getElementById(areaId).innerHTML = `<span style="font-size:13px;color:var(--muted)">読み込み中…</span>`;
+  for (const f of files) {
+    try { state[key].push({ id: uid(), data: await compressImage(f) }); }
+    catch { toast("写真の読み込みに失敗しました"); }
+  }
+  input.value = "";
+  document.getElementById(areaId).innerHTML = photoAreaHTML(key, inputId, areaId);
+}
+async function loadPhotosToPending(photoIds, key) {
+  state[key] = [];
+  for (const id of (photoIds || [])) {
+    try { const d = await photoGet(id); if (d) state[key].push({ id, data: d }); } catch {}
+  }
+}
+async function persistPendingPhotos(pending, oldIds) {
+  const newIds = pending.map(p => p.id);
+  for (const p of pending) { try { await photoSet(p.id, p.data); } catch {} }
+  for (const id of (oldIds || [])) { if (!newIds.includes(id)) { try { await photoDel(id); } catch {} } }
+  return newIds;
+}
+
+// ============ 整備記録タブ ============
+function matchesSearch(r) {
+  const q = state.searchQ.toLowerCase();
+  if (!q) return true;
+  const hay = [ (r.works||[]).join(" "), (r.parts||[]).join(" "), r.memo, r.vendor, r.plate, r.kubun, fmtDate(r.date), r.odo ]
+    .join(" ").toLowerCase();
+  return q.split(/\s+/).every(w => hay.includes(w));
+}
+function renderRecords() {
+  let list = state.filter === "all" ? state.records : state.records.filter(r => r.plate === state.filter);
+  list = list.filter(matchesSearch);
+  let h = `
+    <div class="row" style="margin-bottom:10px">
+      <input id="rec-search" placeholder="🔍 記録を検索（作業内容・部品・メモなど）" value="${esc(state.searchQ)}"
+        onchange="state.searchQ=this.value.trim();render()" style="flex:1;font-size:14px">
+      ${state.searchQ ? `<button class="btn-small" onclick="state.searchQ='';render()">解除</button>` : ""}
+    </div>
+    <div class="row" style="margin-bottom:14px">
+      <select onchange="state.filter=this.value;render()" style="flex:1">
+        <option value="all" ${state.filter==="all"?"selected":""}>全車両</option>${vehicleOptions(state.filter)}
+      </select>
+      <button class="btn-small" onclick="state.editKubuns=!state.editKubuns;render()">区分を編集</button>
+      <button class="btn-small" onclick="exportRecordsCSV()">CSV出力</button>
+    </div>`;
+  if (state.searchQ) h += `<p style="font-size:12px;color:var(--muted);margin-bottom:10px">「${esc(state.searchQ)}」の検索結果: ${list.length}件</p>`;
+
+  if (state.editKubuns) {
+    h += `
+    <div class="card form-card">
+      <h2>区分リストの編集</h2>
+      <div>${kubuns.map((k, i) => `
+        <div class="sup-row"><span>${esc(k)}</span><button onclick="removeKubun(${i})">−</button></div>`).join("")}
+      </div>
+      <div class="row">
+        <input id="new-kubun" placeholder="新しい区分名" style="flex:1">
+        <button class="btn-small" onclick="addKubun()">追加</button>
+      </div>
+      <button class="btn-ghost" onclick="state.editKubuns=false;render()">閉じる</button>
+    </div>`;
+  }
+
+  if (!state.showRecForm) {
+    h += `<button class="btn-primary" style="margin-bottom:18px" onclick="openRecForm()">＋ 整備記録を追加</button>`;
+  } else {
+    h += `
+    <div class="card form-card">
+      <h2>${state.editRecId ? "整備記録の編集" : "新しい整備記録"}</h2>
+      <div class="grid2">
+        <label><span>日付</span><input type="date" id="f-date" value="${todayStr()}"></label>
+        <label><span>車両</span><select id="f-plate">${vehicleOptions(vehicles[0] ? vehicles[0].plate : "")}</select></label>
+      </div>
+      <div class="grid2">
+        <label><span>区分</span><select id="f-kubun">${kubuns.map(k => `<option>${esc(k)}</option>`).join("")}</select></label>
+        <label><span>走行距離（km）</span><input type="number" inputmode="numeric" id="f-odo" placeholder="例: 152340"></label>
+      </div>
+      <div><span class="flabel">作業内容 *（複数追加できます）</span>${multiRowHTML("work-rows","例: リアドアラッチ交換",false)}</div>
+      <div><span class="flabel">使用部品（複数追加できます）</span>${multiRowHTML("parts-rows","例: クレビスピン",false)}</div>
+      <label><span>外注先（外注の場合）</span><input id="f-vendor" placeholder="例: サイジョウ自動車"></label>
+      <label><span>メモ</span><textarea id="f-memo" rows="2" placeholder="気づいた点、次回確認事項など"></textarea></label>
+      <div>
+        <span class="flabel">写真（複数枚添付できます）</span>
+        <input type="file" id="f-photo" accept="image/*" multiple style="display:none" onchange="onPickPhoto(this,'pendingPhotos','photo-area')">
+        <div id="photo-area">${photoAreaHTML('pendingPhotos','f-photo','photo-area')}</div>
+      </div>
+      <div class="row">
+        <button class="btn-save" onclick="submitRecord()">${state.editRecId ? "更新する" : "保存する"}</button>
+        <button class="btn-ghost" onclick="state.showRecForm=false;state.editRecId=null;state.fromOrderId=null;state.pendingPhotos=[];render()">閉じる</button>
+      </div>
+    </div>`;
+  }
+  if (!list.length) {
+    h += `<p class="empty">${state.searchQ || state.filter !== "all" ? "該当する記録がありません。" : "まだ記録がありません。<br>「整備記録を追加」から入力を始めてください。"}</p>`;
+  } else {
+    h += `<div class="stack">` + list.map(r => recordCardHTML(r)).join("") + `</div>`;
+  }
+  return h;
+}
+async function openRecForm(recId, fromOrderId) {
+  state.showRecForm = true;
+  state.editRecId = recId || null;
+  state.fromOrderId = fromOrderId || null;
+  let d = null;
+  if (recId) {
+    const r = state.records.find(x => x.id === recId);
+    d = { ...r };
+    await loadPhotosToPending(r.photoIds, "pendingPhotos");
+  } else if (fromOrderId) {
+    const o = state.orders.find(x => x.id === fromOrderId);
+    d = {
+      plate: o.plate === "共通" ? (vehicles[0] && vehicles[0].plate) : o.plate,
+      parts: o.parts.map(p => Number(p.qty) > 1 ? `${p.name} ×${p.qty}` : p.name),
+      memo: `部品発注（${fmtDate(o.date)}）より作成`,
+    };
+    state.pendingPhotos = [];
+  } else {
+    state.pendingPhotos = [];
+  }
+  state.tab = "records";
+  document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-records").classList.add("active");
+  render();
+  initRecForm(d);
+  window.scrollTo(0, 0);
+}
+function initRecForm(d) {
+  const set = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && v !== null && v !== "") el.value = v; };
+  if (d) {
+    set("f-date", d.date); set("f-plate", d.plate); set("f-odo", d.odo);
+    set("f-vendor", d.vendor); set("f-memo", d.memo);
+    if (d.kubun) {
+      const sel = document.getElementById("f-kubun");
+      if (![...sel.options].some(o => o.value === d.kubun)) { const op = document.createElement("option"); op.textContent = d.kubun; sel.appendChild(op); }
+      sel.value = d.kubun;
+    }
+    ((d.works && d.works.length) ? d.works : [""]).forEach(w => addMultiRow("work-rows", "例: リアドアラッチ交換", false, w));
+    ((d.parts && d.parts.length) ? d.parts : [""]).forEach(p => addMultiRow("parts-rows", "例: クレビスピン", false, p));
+    document.getElementById("photo-area").innerHTML = photoAreaHTML('pendingPhotos','f-photo','photo-area');
+  } else {
+    addMultiRow("work-rows", "例: リアドアラッチ交換", false);
+    addMultiRow("parts-rows", "例: クレビスピン", false);
+  }
+}
+function recordCardHTML(r) {
+  const v = vByPlate(r.plate);
+  const open = state.openRec === r.id;
+  const chip = r.kubun === "外注" ? "chip-out" : "chip-in";
+  const nPhotos = (r.photoIds || []).length;
+  const title = r.works.length > 1 ? `${esc(r.works[0])} ほか${r.works.length-1}件` : esc(r.works[0] || "");
+  let body = "";
+  if (open) {
+    body = `<div class="rec-body">
+      <p><span class="k">作業内容：</span>${r.works.map(esc).join("、")}</p>
+      ${r.odo ? `<p><span class="k">走行距離：</span>${Number(r.odo).toLocaleString()} km</p>` : ""}
+      ${(r.parts||[]).length ? `<p><span class="k">使用部品：</span>${r.parts.map(esc).join("、")}</p>` : ""}
+      ${r.vendor ? `<p><span class="k">外注先：</span>${esc(r.vendor)}</p>` : ""}
+      ${r.memo ? `<p><span class="k">メモ：</span>${esc(r.memo)}</p>` : ""}
+      ${nPhotos ? `<div data-photos="${r.photoIds.join(",")}" data-h="big"></div>` : ""}
+      <p style="margin-top:12px"><button class="link" onclick="openRecForm('${r.id}')">✏️ この記録を編集</button>　　<button class="del" onclick="deleteRecord('${r.id}')">削除</button></p>
+    </div>`;
+  }
+  return `<div class="card rec">
+    <button class="rec-head" onclick="state.openRec=state.openRec==='${r.id}'?null:'${r.id}';render()">
+      <div class="row" style="justify-content:space-between">
+        <div style="min-width:0">
+          <div class="row" style="flex-wrap:wrap;gap:6px">
+            <span class="date">${fmtDate(r.date)}</span>
+            <span class="plate">${esc(r.plate)}</span>
+            <span class="chip ${chip}">${esc(r.kubun)}</span>
+            ${nPhotos ? `📷${nPhotos > 1 ? "×" + nPhotos : ""}` : ""}
+          </div>
+          <div class="rec-title">${title}</div>
+        </div>
+        <span style="color:#a8a29e;font-size:11px">${open ? "▲" : "▼"}</span>
+      </div>
+    </button>${body}</div>`;
+}
+async function submitRecord() {
+  const works = collectMultiRows("work-rows", false);
+  if (!works.length) { toast("作業内容を1件以上入力してください"); return; }
+  const g = id => document.getElementById(id).value.trim();
+  const data = {
+    date: g("f-date") || todayStr(), plate: document.getElementById("f-plate").value,
+    kubun: document.getElementById("f-kubun").value,
+    works, parts: collectMultiRows("parts-rows", false),
+    odo: g("f-odo"), vendor: g("f-vendor"), memo: g("f-memo"),
+  };
+  if (state.editRecId) {
+    const r = state.records.find(x => x.id === state.editRecId);
+    data.photoIds = await persistPendingPhotos(state.pendingPhotos, r.photoIds);
+    Object.assign(r, data);
+    state.editRecId = null;
+  } else {
+    const newId = uid();
+    data.photoIds = await persistPendingPhotos(state.pendingPhotos, []);
+    const rec = { id: newId, ...data };
+    if (state.fromOrderId) {
+      const o = state.orders.find(x => x.id === state.fromOrderId);
+      if (o) { o.status = "取付済"; o.recordId = newId; rec.orderId = o.id; await saveOrders(); }
+    }
+    state.records.unshift(rec);
+  }
+  state.fromOrderId = null;
+  state.pendingPhotos = []; state.showRecForm = false;
+  await saveRecords(); render();
+}
+async function deleteRecord(id) {
+  const r = state.records.find(x => x.id === id);
+  if (!r || !confirm(`${fmtDate(r.date)} の記録を削除しますか？`)) return;
+  for (const pid of (r.photoIds || [])) { try { await photoDel(pid); } catch {} }
+  state.records = state.records.filter(x => x.id !== id);
+  state.orders.forEach(o => { if (o.recordId === id) delete o.recordId; });
+  await saveRecords(); await saveOrders(); render();
+}
+function viewRecord(recId) {
+  const r = state.records.find(x => x.id === recId);
+  if (!r) { toast("整備記録が見つかりません（削除された可能性があります）"); return; }
+  state.tab = "records"; state.openRec = recId; state.searchQ = ""; state.filter = "all";
+  document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-records").classList.add("active");
+  render();
+  window.scrollTo(0, 0);
+}
+function exportRecordsCSV() {
+  let list = state.filter === "all" ? state.records : state.records.filter(r => r.plate === state.filter);
+  list = list.filter(matchesSearch);
+  const rows = [["日付","車番","区分","作業内容","使用部品","走行距離(km)","外注先","メモ","写真枚数"]];
+  [...list].reverse().forEach(r => {
+    rows.push([r.date, r.plate, r.kubun, (r.works||[]).join("、"), (r.parts||[]).join("、"), r.odo, r.vendor, r.memo, (r.photoIds||[]).length]);
+  });
+  downloadBlob(`整備記録_${todayStr()}.csv`, new Blob([toCSV(rows)], { type: "text/csv;charset=utf-8;" }));
+}
+async function addKubun() {
+  const inp = document.getElementById("new-kubun");
+  const name = inp.value.trim();
+  if (!name) return;
+  if (kubuns.includes(name)) { toast("既に登録されています"); return; }
+  kubuns.push(name); await saveKubuns(); render();
+  toast("区分を追加しました");
+}
+async function removeKubun(i) {
+  if (kubuns.length <= 1) { toast("区分は最低1つ必要です"); return; }
+  if (!confirm(`「${kubuns[i]}」を区分リストから削除しますか？\n（過去の記録はそのまま残ります）`)) return;
+  kubuns.splice(i, 1); await saveKubuns(); render();
+}
+
+// ============ 部品発注タブ ============
+function renderOrders() {
+  const shown = state.orders;
+  let h = `
+    <div class="row" style="justify-content:flex-end;margin-bottom:14px">
+      <button class="btn-small" onclick="state.editSuppliers=!state.editSuppliers;render()">発注先を編集</button>
+      <button class="btn-small" onclick="exportOrdersCSV()">CSV出力</button>
+    </div>`;
+
+  if (state.editSuppliers) {
+    h += `
+    <div class="card form-card">
+      <h2>発注先リストの編集</h2>
+      <div>${suppliers.map((s, i) => `
+        <div class="sup-row"><span>${esc(s)}</span><button onclick="removeSupplier(${i})">−</button></div>`).join("")}
+      </div>
+      <div class="row">
+        <input id="new-supplier" placeholder="新しい発注先名" style="flex:1">
+        <button class="btn-small" onclick="addSupplier()">追加</button>
+      </div>
+      <button class="btn-ghost" onclick="state.editSuppliers=false;render()">閉じる</button>
+    </div>`;
+  }
+
+  if (!state.showOrdForm) {
+    h += `<button class="btn-primary" style="margin-bottom:18px" onclick="openOrdForm()">＋ 部品発注を追加</button>`;
+  } else {
+    h += `
+    <div class="card form-card">
+      <h2>${state.editOrdId ? "発注の編集" : "新しい発注"}</h2>
+      <div class="grid2">
+        <label><span>日付</span><input type="date" id="o-date" value="${todayStr()}"></label>
+        <label><span>対象車両</span><select id="o-plate">${vehicleOptions(vehicles[0] ? vehicles[0].plate : "", true)}</select></label>
+      </div>
+      <div><span class="flabel">部品名 *（＋で複数追加・右は数量）</span>${multiRowHTML("order-parts","例: ヘッドライトバルブ H4",true)}</div>
+      <label><span>発注先</span><select id="o-supplier">${suppliers.map(s => `<option>${esc(s)}</option>`).join("")}</select></label>
+      <label><span>メモ</span><input id="o-memo" placeholder="品番、注意点など"></label>
+      <div>
+        <span class="flabel">写真（複数枚添付できます）</span>
+        <input type="file" id="o-photo" accept="image/*" multiple style="display:none" onchange="onPickPhoto(this,'pendingOrderPhotos','order-photo-area')">
+        <div id="order-photo-area">${photoAreaHTML('pendingOrderPhotos','o-photo','order-photo-area')}</div>
+      </div>
+      <div class="row">
+        <button class="btn-save" onclick="submitOrder()">${state.editOrdId ? "更新する" : "保存する"}</button>
+        <button class="btn-ghost" onclick="state.showOrdForm=false;state.editOrdId=null;state.pendingOrderPhotos=[];render()">閉じる</button>
+      </div>
+    </div>`;
+  }
+  if (!shown.length) {
+    h += `<p class="empty">まだ発注がありません。</p>`;
+  } else {
+    h += `<div class="stack">` + shown.map(o => {
+      const partsText = o.parts.map(p => `${esc(p.name)} ×${esc(p.qty)}`).join("、");
+      const nPhotos = (o.photoIds || []).length;
+      return `<div class="card" style="padding:13px 16px">
+        <div class="row" style="justify-content:space-between;align-items:flex-start">
+          <div style="min-width:0;flex:1">
+            <div class="row" style="flex-wrap:wrap;gap:6px">
+              <span class="date">${fmtDate(o.date)}</span>
+              ${o.plate === "共通" ? `<span class="chip chip-common">共通</span>` : `<span class="plate">${esc(o.plate)}</span>`}
+            </div>
+            <div class="rec-title">${partsText}</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px">${esc(o.supplier)}${o.memo ? "｜" + esc(o.memo) : ""}</div>
+            ${nPhotos ? `<div class="row" style="flex-wrap:wrap;margin-top:6px" data-photos="${o.photoIds.join(",")}" data-h="64"></div>` : ""}
+            <div style="margin-top:8px">${o.recordId
+              ? `<span style="font-size:12px;font-weight:700;color:#065f46">✅ 取付済</span>　<button class="link" onclick="viewRecord('${o.recordId}')">📝 整備記録を見る</button>`
+              : `<button class="link" onclick="openRecForm(null,'${o.id}')">📝 この発注から整備記録を作成</button>`}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0">
+            <button class="status-badge st-${o.status}" onclick="cycleStatus('${o.id}')">${o.status}</button>
+            <button class="link" style="font-size:10px" onclick="openOrdForm('${o.id}')">✏️ 編集</button>
+            <button class="del" style="font-size:10px" onclick="deleteOrder('${o.id}')">削除</button>
+          </div>
+        </div>
+      </div>`;
+    }).join("") + `</div>`;
+    h += `<p class="hint">状態バッジをタップすると 検討中 → 発注済 → 入荷済 → 取付済 の順に進みます</p>`;
+  }
+  return h;
+}
+async function openOrdForm(ordId) {
+  state.showOrdForm = true;
+  state.editOrdId = ordId || null;
+  let d = null;
+  if (ordId) {
+    const o = state.orders.find(x => x.id === ordId);
+    d = { ...o };
+    await loadPhotosToPending(o.photoIds, "pendingOrderPhotos");
+  } else {
+    state.pendingOrderPhotos = [];
+  }
+  render();
+  initOrdForm(d);
+  window.scrollTo(0, 0);
+}
+function initOrdForm(d) {
+  if (d) {
+    const set = (id, v) => { const el = document.getElementById(id); if (el && v) el.value = v; };
+    set("o-date", d.date); set("o-plate", d.plate); set("o-memo", d.memo);
+    const sel = document.getElementById("o-supplier");
+    if (d.supplier) {
+      if (![...sel.options].some(o => o.value === d.supplier)) { const op = document.createElement("option"); op.textContent = d.supplier; sel.appendChild(op); }
+      sel.value = d.supplier;
+    }
+    ((d.parts && d.parts.length) ? d.parts : [{name:"",qty:"1"}]).forEach(p => addMultiRow("order-parts", "例: ヘッドライトバルブ H4", true, p.name, p.qty));
+    document.getElementById("order-photo-area").innerHTML = photoAreaHTML('pendingOrderPhotos','o-photo','order-photo-area');
+  } else {
+    addMultiRow("order-parts", "例: ヘッドライトバルブ H4", true);
+  }
+}
+async function addSupplier() {
+  const inp = document.getElementById("new-supplier");
+  const name = inp.value.trim();
+  if (!name) return;
+  if (suppliers.includes(name)) { toast("既に登録されています"); return; }
+  suppliers.push(name); await saveSuppliers(); render();
+  toast("発注先を追加しました");
+}
+async function removeSupplier(i) {
+  if (!confirm(`「${suppliers[i]}」を発注先リストから削除しますか？\n（過去の発注記録はそのまま残ります）`)) return;
+  suppliers.splice(i, 1); await saveSuppliers(); render();
+}
+async function submitOrder() {
+  const parts = collectMultiRows("order-parts", true);
+  if (!parts.length) { toast("部品名を1件以上入力してください"); return; }
+  const g = id => document.getElementById(id).value.trim();
+  const data = {
+    date: g("o-date") || todayStr(), plate: document.getElementById("o-plate").value,
+    parts, supplier: document.getElementById("o-supplier").value, memo: g("o-memo"),
+  };
+  if (state.editOrdId) {
+    const o = state.orders.find(x => x.id === state.editOrdId);
+    data.photoIds = await persistPendingPhotos(state.pendingOrderPhotos, o.photoIds);
+    Object.assign(o, data);
+    state.editOrdId = null;
+  } else {
+    data.photoIds = await persistPendingPhotos(state.pendingOrderPhotos, []);
+    state.orders.unshift({ id: uid(), status: "検討中", ...data });
+  }
+  state.pendingOrderPhotos = []; state.showOrdForm = false;
+  await saveOrders(); render();
+}
+async function cycleStatus(id) {
+  state.orders = state.orders.map(o => o.id === id ? { ...o, status: STATUSES[(STATUSES.indexOf(o.status)+1) % STATUSES.length] } : o);
+  await saveOrders(); render();
+}
+async function deleteOrder(id) {
+  const o = state.orders.find(x => x.id === id);
+  if (!o || !confirm("この発注記録を削除しますか？")) return;
+  for (const pid of (o.photoIds || [])) { try { await photoDel(pid); } catch {} }
+  state.orders = state.orders.filter(x => x.id !== id);
+  await saveOrders(); render();
+}
+function exportOrdersCSV() {
+  const rows = [["日付","車番","部品名（×数量）","発注先","状態","メモ","写真枚数"]];
+  [...state.orders].reverse().forEach(o => {
+    rows.push([o.date, o.plate, o.parts.map(p => `${p.name}×${p.qty}`).join("、"), o.supplier, o.status, o.memo, (o.photoIds||[]).length]);
+  });
+  downloadBlob(`部品発注_${todayStr()}.csv`, new Blob([toCSV(rows)], { type: "text/csv;charset=utf-8;" }));
+}
+
+// ============ 車両一覧タブ ============
+function renderVehicles() {
+  let h = "";
+  if (state.editVehicle) {
+    const isNew = state.editVehicle === "new";
+    const v = isNew ? { shaban:"", plate:"", maker:"", model:"", tire:"", battery:"", shaken:"", katashiki:"", shadai:"", engine:"", firstReg:"", regno:"", fuel:"", note:"" }
+                    : vehicles.find(x => x.id === state.editVehicle);
+    h += `
+    <div class="card form-card">
+      <h2>${isNew ? "車両を追加" : "車両情報の編集"}</h2>
+      <div class="grid2">
+        <label><span>車番 *（例: I8259）</span><input id="v-plate" value="${esc(v.plate)}" placeholder="A0000"></label>
+        <label><span>社番</span><input id="v-shaban" value="${esc(v.shaban)}" placeholder="0000"></label>
+      </div>
+      <div class="grid2">
+        <label><span>メーカー</span><input id="v-maker" value="${esc(v.maker)}" placeholder="例: 日野"></label>
+        <label><span>車種名</span><input id="v-model" value="${esc(v.model)}" placeholder="例: デュトロ"></label>
+      </div>
+      <div class="grid2">
+        <label><span>タイヤサイズ</span><input id="v-tire" value="${esc(v.tire)}" placeholder="例: 195/75R15"></label>
+        <label><span>バッテリー</span><input id="v-battery" value="${esc(v.battery)}" placeholder="例: 85D26L"></label>
+      </div>
+      <label><span>車検期限</span><input type="date" id="v-shaken" value="${esc(v.shaken)}"></label>
+      <div style="border-top:1px dashed var(--border);padding-top:10px">
+        <span class="flabel" style="margin-bottom:8px">車検証データ</span>
+        <div class="grid2" style="margin-bottom:10px">
+          <label><span>登録番号</span><input id="v-regno" value="${esc(v.regno)}" placeholder="例: 松本100あ5829"></label>
+          <label><span>型式</span><input id="v-katashiki" value="${esc(v.katashiki)}" placeholder="例: TKG-XZC600M"></label>
+        </div>
+        <div class="grid2" style="margin-bottom:10px">
+          <label><span>車台番号</span><input id="v-shadai" value="${esc(v.shadai)}" placeholder="例: XZC600-0003694"></label>
+          <label><span>原動機型式</span><input id="v-engine" value="${esc(v.engine)}" placeholder="例: 4JJ1"></label>
+        </div>
+        <div class="grid2">
+          <label><span>初度登録年月</span><input id="v-firstReg" value="${esc(v.firstReg)}" placeholder="例: 2015年4月"></label>
+          <label><span>燃料</span><input id="v-fuel" value="${esc(v.fuel)}" placeholder="例: 軽油"></label>
+        </div>
+      </div>
+      <label><span>備考</span><textarea id="v-note" rows="2" placeholder="整備上の注意点など">${esc(v.note)}</textarea></label>
+      <div class="row">
+        <button class="btn-save" onclick="saveVehicle(${isNew ? "null" : `'${v.id}'`})">保存する</button>
+        <button class="btn-ghost" onclick="state.editVehicle=null;render()">閉じる</button>
+      </div>
+      ${!isNew ? `<button class="del" style="align-self:center" onclick="deleteVehicle('${v.id}')">この車両を削除する</button>` : ""}
+    </div>`;
+  } else {
+    h += `<button class="btn-primary" style="margin-bottom:18px" onclick="state.editVehicle='new';render()">＋ 車両を追加</button>`;
+  }
+
+  h += `<div class="stack">` + [...vehicles].sort((a,b) => new Date(a.shaken || "2099-01-01") - new Date(b.shaken || "2099-01-01")).map(v => {
+    const days = v.shaken ? daysUntil(v.shaken) : null;
+    const recs = state.records.filter(r => r.plate === v.plate);
+    const lastOdo = (recs.find(r => r.odo) || {}).odo;
+    const color = days === null ? "#78716c" : days < 0 ? "#b91c1c" : days <= 30 ? "#dc2626" : days <= 90 ? "#d97706" : "#059669";
+    const open = state.openVehicle === v.id;
+    let detail = "";
+    if (open) {
+      detail = `<div class="vdetail">
+        <table>
+          <tr><th>社番</th><td>${esc(v.shaban) || "—"}</td></tr>
+          <tr><th>登録番号</th><td>${esc(v.regno) || "—"}</td></tr>
+          <tr><th>型式</th><td>${esc(v.katashiki) || "—"}</td></tr>
+          <tr><th>車台番号</th><td>${esc(v.shadai) || "—"}</td></tr>
+          <tr><th>原動機型式</th><td>${esc(v.engine) || "—"}</td></tr>
+          <tr><th>初度登録</th><td>${esc(v.firstReg) || "—"}</td></tr>
+          <tr><th>燃料</th><td>${esc(v.fuel) || "—"}</td></tr>
+          <tr><th>タイヤ</th><td>${esc(v.tire) || "—"}</td></tr>
+          <tr><th>バッテリー</th><td>${esc(v.battery) || "—"}</td></tr>
+          ${v.note ? `<tr><th>備考</th><td>${esc(v.note)}</td></tr>` : ""}
+        </table>
+        <p style="margin-top:10px"><button class="link" onclick="event.stopPropagation();state.editVehicle='${v.id}';state.openVehicle=null;render();window.scrollTo(0,0)">✏️ この車両を編集</button></p>
+      </div>`;
+    }
+    return `<div class="card rec">
+      <button class="rec-head" onclick="state.openVehicle=state.openVehicle==='${v.id}'?null:'${v.id}';render()">
+        <div class="row" style="justify-content:space-between">
+          <div>
+            <div><span class="plate-lg">${esc(v.plate)}</span> <span style="font-size:13px;color:#57534e">${esc(v.maker)} ${esc(v.model)}</span></div>
+            <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:5px;font-size:11px;color:var(--muted)">
+              <span>記録 ${recs.length}件</span>
+              ${lastOdo ? `<span>直近 ${Number(lastOdo).toLocaleString()} km</span>` : ""}
+              <span style="color:#0369a1">${open ? "閉じる ▲" : "車検証データ ▼"}</span>
+            </div>
+          </div>
+          <div style="text-align:right;flex-shrink:0">
+            <span class="shaken-badge" style="background:${color}">${days === null ? "期限未設定" : days < 0 ? "車検切れ" : "残り" + days + "日"}</span>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px">${v.shaken ? "車検 " + fmtDate(v.shaken) : ""}</div>
+          </div>
+        </div>
+      </button>${detail}</div>`;
+  }).join("") + `</div>`;
+
+  h += `
+  <div class="card" style="padding:16px;margin-top:20px">
+    <div style="font-weight:700;font-size:13px;color:var(--green-dark);margin-bottom:8px">データのバックアップ</div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:12px">記録はこのスマホの中に保存されています。「共有」からGoogle Driveを選ぶとバックアップをDriveに保存できます。${state.lastBackup ? `前回のバックアップ: ${fmtDate(new Date(state.lastBackup).toISOString().slice(0,10))}` : "バックアップはまだ作成されていません。"}</p>
+    <div class="row">
+      <button class="btn-small" style="flex:1" onclick="exportBackup()">ファイルに書き出す</button>
+      <button class="btn-small" style="flex:1" onclick="shareBackup()">共有（Google Drive等）</button>
+      <button class="btn-small" style="flex:1" onclick="document.getElementById('import-file').click()">復元</button>
+    </div>
+    <input type="file" id="import-file" accept=".json,application/json" style="display:none" onchange="importBackup(this)">
+  </div>
+  <p class="hint">カードをタップすると車検証データが開きます</p>`;
+  return h;
+}
+async function saveVehicle(id) {
+  const g = i => document.getElementById(i).value.trim();
+  const plate = g("v-plate");
+  if (!plate) { toast("車番を入力してください"); return; }
+  const dup = vehicles.find(v => v.plate === plate && v.id !== id);
+  if (dup) { toast("同じ車番が既に登録されています"); return; }
+  const data = { plate, shaban: g("v-shaban"), maker: g("v-maker"), model: g("v-model"),
+    tire: g("v-tire"), battery: g("v-battery"), shaken: g("v-shaken"), katashiki: g("v-katashiki"), shadai: g("v-shadai"),
+    engine: g("v-engine"), firstReg: g("v-firstReg"), regno: g("v-regno"), fuel: g("v-fuel"), note: g("v-note") };
+  if (id) {
+    const old = vehicles.find(v => v.id === id);
+    const oldPlate = old.plate;
+    Object.assign(old, data);
+    if (oldPlate !== plate) {
+      state.records.forEach(r => { if (r.plate === oldPlate) r.plate = plate; });
+      state.orders.forEach(o => { if (o.plate === oldPlate) o.plate = plate; });
+      await saveRecords(); await saveOrders();
+    }
+  } else {
+    vehicles.push({ id: uid(), ...data });
+  }
+  state.editVehicle = null;
+  await saveVehicles(); render();
+}
+async function deleteVehicle(id) {
+  const v = vehicles.find(x => x.id === id);
+  const recCount = state.records.filter(r => r.plate === v.plate).length;
+  if (!confirm(`${v.plate}（${v.maker} ${v.model}）を削除しますか？` + (recCount ? `\n※この車両の整備記録${recCount}件は残ります` : ""))) return;
+  vehicles = vehicles.filter(x => x.id !== id);
+  state.editVehicle = null;
+  await saveVehicles(); render();
+  toast("車両を削除しました");
+}
+
+// ============ バックアップ ============
+async function buildBackup() {
+  const photos = {};
+  const allIds = [...state.records, ...state.orders].flatMap(x => x.photoIds || []);
+  for (const id of allIds) {
+    try { const d = await photoGet(id); if (d) photos[id] = d; } catch {}
+  }
+  return JSON.stringify({
+    app: "seibi-note", version: APP_VERSION, exported: new Date().toISOString(),
+    vehicles, suppliers, kubuns, records: state.records, orders: state.orders, photos,
+  });
+}
+async function markBackup() {
+  state.lastBackup = Date.now();
+  state.backupNoticeDismissed = true;
+  try { await kvSet("lastBackup", state.lastBackup); } catch {}
+  render();
+}
+async function exportBackup() {
+  try {
+    const json = await buildBackup();
+    downloadBlob(`整備ノート_バックアップ_${todayStr()}.json`, new Blob([json], { type: "application/json" }));
+    await markBackup();
+    toast("バックアップを書き出しました");
+  } catch { toast("書き出しに失敗しました"); }
+}
+async function shareBackup() {
+  try {
+    const json = await buildBackup();
+    const file = new File([json], `整備ノート_バックアップ_${todayStr()}.json`, { type: "application/json" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: "整備ノート バックアップ" });
+      await markBackup();
+      toast("共有しました");
+    } else {
+      downloadBlob(file.name, file);
+      await markBackup();
+      toast("共有非対応のため、ファイルとして保存しました");
+    }
+  } catch (e) {
+    if (e && e.name === "AbortError") return;
+    toast("共有に失敗しました");
+  }
+}
+function importBackup(input) {
+  const f = input.files && input.files[0];
+  if (!f) return;
+  if (!confirm("現在の記録をバックアップファイルの内容で置き換えます。よろしいですか？")) { input.value = ""; return; }
+  const rd = new FileReader();
+  rd.onload = async e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (Array.isArray(data.vehicles) && data.vehicles.length) vehicles = data.vehicles;
+      if (Array.isArray(data.suppliers) && data.suppliers.length) suppliers = data.suppliers;
+      if (Array.isArray(data.kubuns) && data.kubuns.length) kubuns = data.kubuns;
+      state.records = Array.isArray(data.records) ? data.records : [];
+      state.orders = Array.isArray(data.orders) ? data.orders : [];
+      if (data.photos) for (const [k, v] of Object.entries(data.photos)) { try { await photoSet(k, v); } catch {} }
+      await persist("vehicles", vehicles, true);
+      await persist("suppliers", suppliers, true);
+      await persist("kubuns", kubuns, true);
+      await persist("records", state.records, true);
+      await persist("orders", state.orders, true);
+      toast("復元しました"); render();
+    } catch { toast("復元に失敗しました。ファイルを確認してください"); }
+    input.value = "";
+  };
+  rd.readAsText(f);
+}
+
+// ============ 通知 ============
+async function toggleNotify() {
+  if (!("Notification" in window)) { toast("この端末は通知に対応していません"); return; }
+  if (Notification.permission === "granted") { toast("通知は有効です（アプリ起動時に車検期限をお知らせします）"); return; }
+  const p = await Notification.requestPermission();
+  toast(p === "granted" ? "通知を有効にしました" : "通知は許可されませんでした");
+  updateBell();
+  if (p === "granted") notifyShaken();
+}
+function updateBell() {
+  const b = document.getElementById("bellBtn");
+  b.textContent = ("Notification" in window && Notification.permission === "granted") ? "🔔 通知ON" : "🔔 通知";
+}
+function notifyShaken() {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  const soon = vehicles.filter(v => v.shaken).map(v => ({...v, days: daysUntil(v.shaken)})).filter(v => v.days <= 60 && v.days >= -30);
+  if (!soon.length) return;
+  const key = "notified-" + todayStr();
+  try { if (localStorage.getItem(key)) return; localStorage.setItem(key, "1"); } catch {}
+  const body = soon.map(v => `${v.plate}: ${fmtDate(v.shaken)}（${v.days >= 0 ? "残り" + v.days + "日" : -v.days + "日超過"}）`).join("\n");
+  try { new Notification("車検期限が近い車両があります", { body, icon: "icon-192.png" }); } catch {}
+}
+
+// ============ 起動 ============
+(async function init() {
+  document.getElementById("appVer").textContent = "Ver." + APP_VERSION;
+  try { db = await openDB(); }
+  catch { document.getElementById("main").innerHTML = `<p class="empty">データベースを開けませんでした。<br>ブラウザのプライベートモードでは動作しない場合があります。</p>`; return; }
+  const load = async (k, fallback) => { try { const v = await kvGet(k); return v !== undefined && v !== null ? v : fallback; } catch { return fallback; } };
+  vehicles = await load("vehicles", null) || JSON.parse(JSON.stringify(DEFAULT_VEHICLES));
+  suppliers = await load("suppliers", null) || [...DEFAULT_SUPPLIERS];
+  kubuns = await load("kubuns", null) || [...DEFAULT_KUBUNS];
+  state.records = await load("records", []);
+  state.orders = await load("orders", []);
+  state.lastBackup = await load("lastBackup", null);
+  render(); updateBell(); notifyShaken();
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "整備記録・部品発注ノート（座光寺営業所）",
+  "short_name": "整備ノート",
+  "description": "座光寺営業所の車両整備記録・部品発注管理",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#022c22",
+  "theme_color": "#022c22",
+  "lang": "ja",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
