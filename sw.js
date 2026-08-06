@@ -1,6 +1,6 @@
 // 整備ノート サービスワーカー
 // バージョンを変えると次回起動時にキャッシュが更新されます
-const CACHE = "fleet-note-v2";
+const CACHE = "fleet-note-v3";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {

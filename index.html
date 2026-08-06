@@ -95,7 +95,7 @@
 <div id="toast"></div>
 
 <script>
-const APP_VERSION = "1.07";
+const APP_VERSION = "1.09";
 
 // ============ 初期データ（初回起動時のみ使用。以後は端末内の保存データが正） ============
 const DEFAULT_VEHICLES = [
@@ -973,6 +973,30 @@ function notifyShaken() {
   const body = soon.map(v => `${v.plate}: ${fmtDate(v.shaken)}（${v.days >= 0 ? "残り" + v.days + "日" : -v.days + "日超過"}）`).join("\n");
   try { new Notification("車検期限が近い車両があります", { body, icon: "icon-192.png" }); } catch {}
 }
+
+
+// ============ スワイプでタブ移動 ============
+(function () {
+  const TABS = ["records", "orders", "vehicles"];
+  let sx = 0, sy = 0, st = 0;
+  document.addEventListener("touchstart", e => {
+    if (e.touches.length !== 1) return;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
+  }, { passive: true });
+  document.addEventListener("touchend", e => {
+    // フォーム入力中は誤操作防止のため無効
+    if (state.showRecForm || state.showOrdForm || state.editVehicle || state.editSuppliers || state.editKubuns) return;
+    const tag = (e.target.tagName || "").toLowerCase();
+    if (["input", "textarea", "select"].includes(tag)) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Date.now() - st > 600) return;                       // ゆっくりした動きは無視
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;  // 縦スクロールと区別
+    let i = TABS.indexOf(state.tab) + (dx < 0 ? 1 : -1);
+    if (i < 0 || i >= TABS.length) return;
+    switchTab(TABS[i]);
+  }, { passive: true });
+})();
 
 // ============ 起動 ============
 (async function init() {
